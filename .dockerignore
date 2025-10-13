@@ -1,0 +1,7 @@
+.dockerignore
+.postgres-data
+.media/
+.staticfiles/
+.venv/
+nginx
+db.sqlite

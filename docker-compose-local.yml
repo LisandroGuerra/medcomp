@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:16.3
+    container_name: postgres
+    restart: unless-stopped
+    expose:
+      - 5432
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: medcomp
+    volumes:
+      - ./.postgres-data:/var/lib/postgresql/data
+
+  web:
+    depends_on:
+      - postgres
+    build: .
+    # command: gunicorn --workers 3 --bind 0.0.0.0:${PORT:-8000} --timeout 300 medcomp.wsgi:application
+    command: python manage.py runserver 0.0.0.0:${PORT:-8000}
+    restart: unless-stopped
+    ports:
+      - ${PORT:-8000}:${PORT:-8000}
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/medcomp
+    volumes:
+      - ./:/app
